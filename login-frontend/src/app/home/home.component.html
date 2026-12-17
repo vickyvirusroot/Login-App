@@ -1,0 +1,13 @@
+<div class="page">
+  <div class="card">
+    @if (message) {
+      <h1>{{ message }}</h1>
+    } @else if (errorMessage) {
+      <h1>{{ errorMessage }}</h1>
+    } @else {
+      <h1>Loading...</h1>
+    }
+
+    <button type="button" (click)="logout()">Logout</button>
+  </div>
+</div>
