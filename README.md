@@ -29,20 +29,27 @@ CREATE DATABASE login_app_db;
    - username: `postgres`
    - password: `postgres`
 
-3. If needed, update `login-backend/src/main/resources/application.properties`:
+3. Use backend profile-specific config files:
 
 ```properties
+# login-backend/src/main/resources/application-dev.properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/login_app_db
 spring.datasource.username=postgres
+spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:postgres}
 ```
 
-4. Set password as environment variable (recommended):
+4. Set active profile and password:
 
 ```powershell
+$env:SPRING_PROFILES_ACTIVE="dev"
 $env:SPRING_DATASOURCE_PASSWORD="postgres"
 ```
 
-The backend auto-creates table schema (`spring.jpa.hibernate.ddl-auto=update`) and auto-inserts sample user `admin/admin123` if it does not exist.
+If `SPRING_PROFILES_ACTIVE` is not set, backend defaults to `dev`.
+
+For production, use `SPRING_PROFILES_ACTIVE=prod` and provide `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`.
+
+The backend auto-inserts sample user `admin/admin123` if it does not exist.
 
 ## Backend Execution (Spring Boot)
 
@@ -74,6 +81,7 @@ Run frontend + backend containers (database stays on AWS RDS):
 1. Set environment variables before starting compose:
 
 ```powershell
+$env:SPRING_PROFILES_ACTIVE="prod"
 $env:SPRING_DATASOURCE_URL="jdbc:postgresql://<rds-endpoint>:5432/<database-name>"
 $env:SPRING_DATASOURCE_USERNAME="<rds-username>"
 $env:SPRING_DATASOURCE_PASSWORD="<rds-password>"
