@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ApiErrorResponse } from '../models/auth.models';
 import { AuthService } from '../services/auth.service';
 
@@ -39,28 +40,33 @@ export class LoginComponent {
     this.isSubmitting = true;
     this.authService
       .login(this.loginForm.getRawValue())
+      .pipe(finalize(() => (this.isSubmitting = false)))
       .subscribe({
         next: () => {
-          this.isSubmitting = false;
           this.router.navigate(['/home']);
         },
         error: (error: HttpErrorResponse) => {
-          this.isSubmitting = false;
           if (error.status === 0) {
             this.errorMessage = 'Backend is not reachable. Please start login-backend.';
-            this.loginForm.reset({ username: '', password: '' });
+            this.clearForm();
             alert(this.errorMessage);
             return;
           }
           const apiError = error.error as ApiErrorResponse;
           this.errorMessage = apiError?.error ?? 'Invalid username or password';
+          this.clearForm();
           if (error.status === 401) {
-            this.loginForm.reset({ username: '', password: '' });
             alert('Incorrect username or password');
           } else {
             alert(this.errorMessage);
           }
         },
       });
+  }
+
+  private clearForm(): void {
+    this.loginForm.setValue({ username: '', password: '' });
+    this.loginForm.markAsPristine();
+    this.loginForm.markAsUntouched();
   }
 }
