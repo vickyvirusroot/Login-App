@@ -1,3 +1,4 @@
+
 services:
   backend:
     build:
@@ -9,6 +10,14 @@ services:
       AWS_SECRETS_DB_NAME: ${AWS_SECRETS_DB_NAME}
     ports:
       - "8080:8080"
+
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: eu-north-1
+        awslogs-group: /login-app/backend
+        awslogs-stream: backend
+        awslogs-create-group: "false"
 
   frontend:
     build:
