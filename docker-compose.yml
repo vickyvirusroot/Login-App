@@ -1,16 +1,14 @@
 
 services:
   backend:
-    build:
-      context: ./login-backend
+    image: 469245625633.dkr.ecr.eu-north-1.amazonaws.com/login-backend:latest
     container_name: login-backend
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
-      AWS_REGION: ${AWS_REGION}
-      AWS_SECRETS_DB_NAME: ${AWS_SECRETS_DB_NAME}
+      SPRING_PROFILES_ACTIVE: prod
+      AWS_REGION: eu-north-1
+      AWS_SECRETS_DB_NAME: login-app/prod/database
     ports:
       - "8080:8080"
-
     logging:
       driver: awslogs
       options:
@@ -20,8 +18,7 @@ services:
         awslogs-create-group: "false"
 
   frontend:
-    build:
-      context: ./login-frontend
+    image: 469245625633.dkr.ecr.eu-north-1.amazonaws.com/login-frontend:latest
     container_name: login-frontend
     depends_on:
       - backend
