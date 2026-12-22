@@ -46,12 +46,7 @@ pipeline {
                       --region "$AWS_REGION" \
                       --instance-ids "$APP_INSTANCE" \
                       --document-name "AWS-RunShellScript" \
-                      --parameters '{"commands":["cd /home/ec2-user/Login-App && \
-                                                  aws ecr get-login-password --region eu-north-1 | \
-                                                  docker login --username AWS --password-stdin 469245625633.dkr.ecr.eu-north-1.amazonaws.com && \
-                                                  git pull origin master && \
-                                                  docker compose pull && \
-                                                  docker compose up -d --remove-orphans"]}' \
+                      --parameters '{"commands":["cd /home/ec2-user/Login-App && aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin 469245625633.dkr.ecr.eu-north-1.amazonaws.com && git pull origin master && docker compose pull && docker rm -f login-backend login-frontend 2>/dev/null || true && cd /home/ec2-user/Login-App && docker compose up -d --remove-orphans"]}' \
                       --query "Command.CommandId" \
                       --output text)
 
